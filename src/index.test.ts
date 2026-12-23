@@ -72,12 +72,15 @@ describe("plugin shape", () => {
 
 describe("SYNDICATE_NEW", () => {
   it("starts a game, stores the session, narrates the day", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
     vi.stubGlobal("fetch", mockFetch(200, VIEW));
     const r = (await act("SYNDICATE_NEW").handler(rt("new-1"), msg("Start a syndicate called The Owls"), undefined, undefined, async () => {})) as any;
     expect(r.success).toBe(true);
     expect(r.data.sessionId).toBe("abc123");
     expect(r.text).toContain("Day 3");
-    expect(r.text).toContain("session abc123");
+    // the id lets anyone play this game: console only, never in the chat
+    expect(r.text).not.toContain("abc123");
+    expect(log.mock.calls.flat().join(" ")).toContain("session abc123");
     // session now known → STATE validates
     expect(await act("SYNDICATE_STATE").validate!(rt("new-1"), msg(), undefined)).toBe(true);
   });

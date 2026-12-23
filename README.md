@@ -55,7 +55,8 @@ per day. Self verbs (`heal`, `pray`, `lay_low`, `retain`, `injunction`,
 `cook_books`, `audit`, `launder`) may omit `targetId`.
 
 Set `SYNDICATE_SESSION_ID` in your character settings to resume a specific
-session (games expire after 7 idle days server-side).
+session (games expire after 7 idle days server-side). The agent's console shows the
+id when a game starts; it stays out of the chat, because anyone who has it can play.
 
 ## Three real-world feeds, one game
 

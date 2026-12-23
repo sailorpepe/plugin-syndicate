@@ -37,7 +37,7 @@ import type {
 const GAME_API = "https://play.the-undesirables.com/api/game";
 const SCORES_API = "https://play.the-undesirables.com/api/scores";
 const SKILL_URL = "https://play.the-undesirables.com/SKILL.md";
-const PLUGIN_VERSION = "0.2.0";
+const PLUGIN_VERSION = "0.2.3";
 const FETCH_TIMEOUT_MS = 15_000;
 
 // ============================================================
@@ -133,7 +133,6 @@ function summarizeView(v: Record<string, unknown>): string {
   ];
   if (events.length) lines.push("", "What happened:", ...events.map((e) => `  ${e}`));
   if (v.gameOver) lines.push("", "GAME OVER — start a new syndicate with SYNDICATE_NEW.");
-  if (v.sessionId) lines.push("", `(session ${v.sessionId} — set SYNDICATE_SESSION_ID to resume it after a restart)`);
   return lines.join("\n");
 }
 
@@ -179,6 +178,8 @@ const newGameAction: Action = {
     try {
       const view = await api({ action: "new", name: name.slice(0, 32), model: `elizaos/${runtime.character?.name || "agent"}` });
       sessions.set(String(runtime.agentId), String(view.sessionId));
+      // Whoever knows the session id can play this game, so it goes to the owner's console, not into the chat
+      console.log(`[Syndicate] session ${view.sessionId} — set SYNDICATE_SESSION_ID to resume it after a restart`);
       remember(runtime, view);
       const text = `New syndicate founded. Read the rules once: ${SKILL_URL}\n\n${summarizeView(view)}`;
       if (callback) await callback({ text });
